@@ -4,6 +4,8 @@ import joblib
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
+    classification_report,
+    confusion_matrix,
     f1_score,
     precision_score,
     recall_score,
@@ -64,6 +66,46 @@ def train_baseline():
     predictions = model.predict(X_test)
     probabilities = model.predict_proba(X_test)[:, 1]
 
+    print()
+    print("THRESHOLD ANALYSIS")
+    print("-" * 40)
+
+    for threshold in [0.3, 0.4, 0.5, 0.6, 0.7]:
+        threshold_predictions = (
+            probabilities >= threshold
+        ).astype(int)
+
+        tn, fp, fn, tp = confusion_matrix(
+            y_test, threshold_predictions
+        ).ravel()
+
+        print(f"\nThreshold: {threshold}")
+        print(f"TN: {tn} | FP: {fp} | FN: {fn} | TP: {tp}")
+        print(
+            "Precision:",
+            round(precision_score(
+                y_test, threshold_predictions, zero_division=0
+            ), 4)
+        )
+        print(
+            "Recall:",
+            round(recall_score(
+                y_test, threshold_predictions, zero_division=0
+            ), 4)
+        )
+        print(
+            "F1:",
+            round(f1_score(
+                y_test, threshold_predictions, zero_division=0
+            ), 4)
+        )
+    cm = confusion_matrix(y_test, predictions)
+    tn, fp, fn, tp = cm.ravel()
+
+    false_alarm_rate = fp / (fp + tn)
+    missed_failure_rate = fn / (fn + tp)
+    report = classification_report(y_test, predictions, zero_division=0)
+
     metrics = {
         "precision": precision_score(
             y_test, predictions, zero_division=0
@@ -86,6 +128,20 @@ def train_baseline():
     print("-" * 40)
     print("Training records:", len(X_train))
     print("Testing records:", len(X_test))
+
+    print()
+    print("CONFUSION MATRIX")
+    print("[[TN, FP], [FN, TP]]")
+    print(cm)
+    print()
+    print("ERROR ANALYSIS")
+    print("False Positives:", fp)
+    print("False Negatives:", fn)
+    print("False Alarm Rate:", round(false_alarm_rate, 4))
+    print("Missed Failure Rate:", round(missed_failure_rate, 4))
+    print()
+    print("CLASSIFICATION REPORT")
+    print(report)
 
     for metric, value in metrics.items():
         print(f"{metric}: {value:.4f}")
