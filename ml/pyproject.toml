@@ -18,3 +18,7 @@ dev = [
     "jupyter",
     "pytest",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
