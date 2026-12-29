@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import joblib
@@ -34,6 +35,8 @@ MODEL_PATH = (
 )
 
 
+METADATA_PATH = MODEL_PATH.with_name("xgboost_metadata.json")
+
 def train_xgboost():
     df = load_dataset()
 
@@ -45,12 +48,20 @@ def train_xgboost():
     X = df[CATEGORICAL_FEATURES + NUMERICAL_FEATURES].copy()
     y = df[TARGET_COLUMN].copy()
 
-    X_train, X_test, y_train, y_test = train_test_split(
+    X_train_val, X_test, y_train_val, y_test = train_test_split(
         X,
         y,
         test_size=0.2,
         random_state=42,
         stratify=y,
+    )
+
+    X_train, X_val, y_train, y_val = train_test_split(
+        X_train_val,
+        y_train_val,
+        test_size=0.25,
+        random_state=42,
+        stratify=y_train_val,
     )
 
     negative_count = int((y_train == 0).sum())
@@ -95,8 +106,29 @@ def train_xgboost():
 
     model.fit(X_train, y_train)
 
-    predictions = model.predict(X_test)
+    validation_probabilities = model.predict_proba(X_val)[:, 1]
+
+    thresholds = [value / 100 for value in range(10, 91, 5)]
+
+    threshold_results = [
+        (
+            threshold,
+            f1_score(
+                y_val,
+                (validation_probabilities >= threshold).astype(int),
+                zero_division=0,
+            ),
+        )
+        for threshold in thresholds
+    ]
+
+    best_threshold, best_validation_f1 = max(
+        threshold_results,
+        key=lambda result: result[1],
+    )
+
     probabilities = model.predict_proba(X_test)[:, 1]
+    predictions = (probabilities >= best_threshold).astype(int)
 
     cm = confusion_matrix(y_test, predictions)
     tn, fp, fn, tp = cm.ravel()
@@ -105,6 +137,8 @@ def train_xgboost():
     missed_failure_rate = fn / (fn + tp)
 
     metrics = {
+        "best_threshold": best_threshold,
+        "validation_f1": best_validation_f1,
         "precision": precision_score(
             y_test, predictions, zero_division=0
         ),
@@ -128,10 +162,22 @@ def train_xgboost():
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, MODEL_PATH)
 
+    metadata = {
+        "threshold": best_threshold,
+        "validation_f1": best_validation_f1,
+        "metrics": metrics,
+    }
+
+    with METADATA_PATH.open("w", encoding="utf-8") as metadata_file:
+        json.dump(metadata, metadata_file, indent=4)
+
     print("XGBOOST BASELINE")
     print("-" * 40)
     print("Training records:", len(X_train))
+    print("Validation records:", len(X_val))
     print("Testing records:", len(X_test))
+    print("Selected threshold:", round(best_threshold, 4))
+    print("Validation F1-score:", round(best_validation_f1, 4))
     print("Negative training records:", negative_count)
     print("Positive training records:", positive_count)
     print("Scale positive weight:", round(scale_pos_weight, 4))
@@ -156,6 +202,7 @@ def train_xgboost():
         print(f"{metric}: {value:.4f}")
 
     print("Model saved:", MODEL_PATH)
+    print("Metadata saved:", METADATA_PATH)
 
     return model, metrics
 

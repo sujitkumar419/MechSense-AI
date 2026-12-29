@@ -170,3 +170,31 @@ XGBoost achieved better precision, F1-score and PR-AUC than Logistic Regression 
 5. Develop a reusable inference pipeline for model predictions.
 6. Integrate the selected model with the MechSense-AI backend API.
 7. Validate the system using real industrial sensor data.
+
+## 12. Validation-Based Threshold Selection
+
+The XGBoost training pipeline was updated to use a stratified 60/20/20 split for training, validation, and final testing.
+
+- Training records: 6,000
+- Validation records: 2,000
+- Testing records: 2,000
+- Threshold search range: 0.10 to 0.90, in increments of 0.05
+- Selected threshold: 0.85
+- Validation F1-score: 0.6949
+
+### Final Test Results
+
+- Precision: 0.8182
+- Recall: 0.6618
+- F1-score: 0.7317
+- PR-AUC: 0.7883
+- True negatives: 1922
+- False positives: 10
+- False negatives: 23
+- True positives: 45
+
+### Analysis
+
+The selected threshold reduces false positives, but the final test results show that 23 of 68 failure records were missed. This represents a missed failure rate of 33.82%. The threshold therefore involves a significant trade-off between false alarms and missed failures. A threshold of 0.85 is an experimental result, not a production recommendation. Future threshold selection should consider industrial risk and recall requirements, using validation data only.
+
+The AI4I 2020 dataset is synthetic. These results do not establish real-world industrial performance.
