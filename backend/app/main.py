@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from app.api.v1.health import router as health_router
 from app.api.v1.machines import router as machines_router
 from app.api.v1.predictions import router as predictions_router
+from app.api.v1.sensor_readings import router as sensor_readings_router
 
 app = FastAPI(
     title="MechSense-AI",
@@ -13,3 +14,4 @@ app = FastAPI(
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(predictions_router, prefix="/api/v1")
 app.include_router(machines_router, prefix="/api/v1")
+app.include_router(sensor_readings_router, prefix="/api/v1")
