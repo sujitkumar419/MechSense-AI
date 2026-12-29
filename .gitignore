@@ -45,3 +45,7 @@ htmlcov/
 
 # Local backup files
 *.backup.md
+
+# Python package metadata and local backups
+*.egg-info/
+*.backup
