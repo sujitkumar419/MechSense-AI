@@ -1,0 +1,16 @@
+{
+    "algorithm": "IsolationForest",
+    "contamination": 0.03,
+    "random_state": 42,
+    "training_records": 10000,
+    "anomaly_count": 300,
+    "anomaly_ratio": 0.03,
+    "features": [
+        "Type",
+        "Air temperature [K]",
+        "Process temperature [K]",
+        "Rotational speed [rpm]",
+        "Torque [Nm]",
+        "Tool wear [min]"
+    ]
+}

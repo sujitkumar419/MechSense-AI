@@ -5,6 +5,7 @@ from app.api.v1.machines import router as machines_router
 from app.api.v1.machine_health import router as machine_health_router
 from app.api.v1.machine_metrics import router as machine_metrics_router
 from app.api.v1.predictions import router as predictions_router
+from app.api.v1.anomaly_detection import router as anomaly_detection_router
 from app.api.v1.sensor_readings import router as sensor_readings_router
 
 app = FastAPI(
@@ -15,6 +16,7 @@ app = FastAPI(
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(predictions_router, prefix="/api/v1")
+app.include_router(anomaly_detection_router, prefix="/api/v1")
 app.include_router(machines_router, prefix="/api/v1")
 app.include_router(sensor_readings_router, prefix="/api/v1")
 app.include_router(machine_health_router, prefix="/api/v1")
