@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -7,6 +9,7 @@ from app.schemas.sensor_reading import (
     SensorReadingResponse,
 )
 from app.services.machines import get_machine
+from app.websocket.manager import manager
 from app.services.sensor_readings import (
     create_sensor_reading,
     get_machine_sensor_readings,
@@ -15,18 +18,29 @@ from app.services.sensor_readings import (
 
 router = APIRouter(tags=["Sensor Readings"])
 
+logger = logging.getLogger(__name__)
+
 
 @router.post(
     "/sensor-readings",
     response_model=SensorReadingResponse,
     status_code=status.HTTP_201_CREATED,
 )
-def register_sensor_reading(
+async def register_sensor_reading(
     reading_data: SensorReadingCreate,
     db: Session = Depends(get_db),
 ):
     try:
-        return create_sensor_reading(db, reading_data)
+        reading = create_sensor_reading(db, reading_data)
+        payload = SensorReadingResponse.model_validate(reading).model_dump(
+            mode="json",
+            by_alias=True,
+        )
+        try:
+            await manager.broadcast({"event": "sensor_reading_created", "data": payload})
+        except Exception:
+            logger.exception("Failed to broadcast sensor reading event")
+        return reading
     except ValueError as exc:
         db.rollback()
         raise HTTPException(status_code=404, detail=str(exc)) from exc

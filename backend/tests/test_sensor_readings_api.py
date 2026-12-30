@@ -164,3 +164,21 @@ def test_invalid_sensor_reading_returns_422(client):
     )
 
     assert response.status_code == 422
+
+def test_sensor_reading_creation_broadcasts_websocket_event(client):
+    machine_id = create_machine(client)
+
+    with client.websocket_connect("/api/v1/ws/monitoring") as websocket:
+        response = client.post(
+            "/api/v1/sensor-readings",
+            json=sensor_payload(machine_id),
+        )
+
+        assert response.status_code == 201
+
+        event = websocket.receive_json()
+
+        assert event["event"] == "sensor_reading_created"
+        assert event["data"]["machine_id"] == machine_id
+        assert event["data"]["product_type"] == "M"
+        assert event["data"]["air_temperature"] == 298.5
