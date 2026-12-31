@@ -1,0 +1,40 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local backups and scaffold
+_backup_dashboard_*/
+_vite_scaffold/
+*.backup
+*.before-*
+
+# Unused scaffold assets and temporary backups
+src/assets/react.svg
+src/assets/vite.svg
+src/pages/*.pre-*-backup
