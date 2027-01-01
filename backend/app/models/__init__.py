@@ -13,3 +13,9 @@ __all__ = [
     "KnowledgeChunk",
     "AgentWorkflow",
 ]
+
+from app.models.user import User
+__all__.append("User")
+
+from app.models.email_otp import EmailOTP
+__all__.append("EmailOTP")

@@ -39,3 +39,6 @@ app.include_router(monitoring_router, prefix="/api/v1")
 app.include_router(knowledge_router, prefix="/api/v1")
 app.include_router(copilot_router, prefix="/api/v1")
 app.include_router(agents_router, prefix="/api/v1")
+
+from app.api.v1.auth import router as auth_router
+app.include_router(auth_router, prefix="/api/v1")

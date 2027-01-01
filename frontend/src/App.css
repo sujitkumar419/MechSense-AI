@@ -443,3 +443,60 @@ button, a { font: inherit; }
   font-family: 'DM Sans', sans-serif;
   font-size: 14px;
 }
+
+/* Email OTP authentication */
+.otp-login-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.otp-login-form label {
+  color: #aebbd0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.otp-login-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(15, 23, 42, 0.7);
+  color: #f8fafc;
+  font: inherit;
+}
+
+.otp-login-form input:focus {
+  border-color: #38bdf8;
+}
+
+.otp-login-form input:disabled {
+  opacity: 0.65;
+}
+
+.otp-login-form .google-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.otp-back-button {
+  border: 0;
+  background: transparent;
+  color: #7dd3fc;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.otp-success {
+  color: #4ade80;
+  font-size: 13px;
+}
+
+.otp-error {
+  color: #f87171;
+  font-size: 13px;
+}

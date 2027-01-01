@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+﻿import { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Activity,
   AlertTriangle,
   Cpu,
   LayoutDashboard,
+  LogOut,
   BookOpen,
   Bot,
   RefreshCw,
@@ -15,10 +16,21 @@ import {
 } from 'lucide-react'
 
 import { machineService } from '../services/machineService'
+import { useAuth } from '../context/AuthContext'
 import type { Machine } from '../types/machine'
 import './Dashboard.css'
 
 function Dashboard() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+    } finally {
+      navigate('/login', { replace: true })
+    }
+  }
   const [machines, setMachines] = useState<Machine[]>([])
   const [sensorReadingCount, setSensorReadingCount] = useState<number | null>(null)
   const [failurePredictionCount, setFailurePredictionCount] = useState<number | null>(null)
@@ -177,15 +189,36 @@ function Dashboard() {
             <p>Monitor machine health and maintenance intelligence.</p>
           </div>
 
-          <button
-            className="refresh-button"
-            type="button"
-            onClick={() => void loadMachines()}
-            disabled={loading}
-          >
-            <RefreshCw size={16} className={loading ? 'refresh-spin' : ''} />
-            Refresh
-          </button>
+          <div className="dashboard-header-actions">
+            <div className="dashboard-user">
+              <span className="dashboard-user-avatar">
+                {(user?.full_name || user?.email || 'U').charAt(0).toUpperCase()}
+              </span>
+              <div>
+                <strong>{user?.full_name || 'User'}</strong>
+                <span>{user?.email || 'Authenticated user'}</span>
+              </div>
+            </div>
+
+            <button
+              className="refresh-button"
+              type="button"
+              onClick={() => void loadMachines()}
+              disabled={loading}
+            >
+              <RefreshCw size={16} className={loading ? 'refresh-spin' : ''} />
+              Refresh
+            </button>
+
+            <button
+              className="logout-button"
+              type="button"
+              onClick={() => void handleLogout()}
+            >
+              <LogOut size={16} />
+              Logout
+            </button>
+          </div>
         </header>
 
         <div className="dashboard-status">
@@ -198,7 +231,7 @@ function Dashboard() {
           <article className="overview-card">
             <div className="overview-card-label">REGISTERED MACHINES</div>
             <div className="overview-card-value">
-              {loading ? '—' : machines.length}
+              {loading ? 'â€”' : machines.length}
             </div>
             <div className="overview-card-note">Machines in your workspace</div>
           </article>
@@ -206,7 +239,7 @@ function Dashboard() {
           <article className="overview-card">
             <div className="overview-card-label">SENSOR READINGS</div>
             <div className="overview-card-value">
-              {sensorReadingCount === null ? '—' : sensorReadingCount}
+              {sensorReadingCount === null ? 'â€”' : sensorReadingCount}
             </div>
             <div className="overview-card-note">Total recorded sensor readings</div>
           </article>
@@ -214,7 +247,7 @@ function Dashboard() {
           <article className="overview-card">
             <div className="overview-card-label">FAILURE PREDICTIONS</div>
             <div className="overview-card-value">
-              {failurePredictionCount === null ? '—' : failurePredictionCount}
+              {failurePredictionCount === null ? 'â€”' : failurePredictionCount}
             </div>
             <div className="overview-card-note">Machines with saved failure predictions</div>
           </article>
@@ -264,7 +297,7 @@ function Dashboard() {
 
                   <div className="machine-card-info">
                     <h3>{machine.name}</h3>
-                    <p>{machine.machine_code} · {machine.machine_type}</p>
+                    <p>{machine.machine_code} Â· {machine.machine_type}</p>
                   </div>
 
                   <span className={`machine-status status-${machine.status}`}>
@@ -278,8 +311,8 @@ function Dashboard() {
         </section>
 
         <footer className="dashboard-footer">
-          MECHSENSE.AI <span>·</span> PREDICT. PREVENT. UNDERSTAND. IMPROVE.
-          <span className="footer-prototype">PROTOTYPE · DECISION SUPPORT ONLY</span>
+          MECHSENSE.AI <span>Â·</span> PREDICT. PREVENT. UNDERSTAND. IMPROVE.
+          <span className="footer-prototype">PROTOTYPE Â· DECISION SUPPORT ONLY</span>
         </footer>
       </section>
     </main>

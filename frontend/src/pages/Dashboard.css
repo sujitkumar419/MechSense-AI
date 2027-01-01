@@ -1,4 +1,4 @@
-﻿.dashboard-shell {
+.dashboard-shell {
   min-height: 100vh;
   display: flex;
   background: #080e19;
@@ -510,5 +510,81 @@
 
   .machine-card-info p {
     font-size: 9px;
+  }
+}
+
+/* Dashboard authentication header */
+.dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dashboard-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.45);
+}
+
+.dashboard-user-avatar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.15);
+  color: #7dd3fc;
+  font-weight: 700;
+}
+
+.dashboard-user div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dashboard-user strong {
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+.dashboard-user span:not(.dashboard-user-avatar) {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  border-radius: 10px;
+  background: rgba(127, 29, 29, 0.15);
+  color: #fca5a5;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.logout-button:hover {
+  background: rgba(127, 29, 29, 0.3);
+}
+
+@media (max-width: 760px) {
+  .dashboard-header-actions {
+    width: 100%;
+  }
+
+  .dashboard-user {
+    flex: 1;
+    min-width: 180px;
   }
 }
