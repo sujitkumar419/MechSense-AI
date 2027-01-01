@@ -1,4 +1,4 @@
-﻿import { api } from './api'
+import { api } from './api'
 
 import type {
   AnomalyDetectionResponse,
@@ -59,7 +59,7 @@ export const machineService = {
   },
 
   async detectAnomaly(
-    payload: Record<string, unknown>,
+    payload: FailurePredictionRequest,
   ): Promise<AnomalyDetectionResponse> {
     const response = await api.post<AnomalyDetectionResponse>(
       '/predictions/anomaly',

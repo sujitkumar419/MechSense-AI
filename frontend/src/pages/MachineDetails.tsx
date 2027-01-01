@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 
 import { machineService } from '../services/machineService'
-import type { MachineHealth, MachineMetrics, SensorReading } from '../types/machine'
+import type { MachineHealth, MachineMetrics, SensorReading, FailurePredictionRequest, FailurePredictionResponse, AnomalyDetectionResponse } from '../types/machine'
 import './MachineDetails.css'
 
 function MachineDetails() {
@@ -26,6 +26,12 @@ function MachineDetails() {
   const [readings, setReadings] = useState<SensorReading[]>([])
   const [loading, setLoading] = useState(isValidMachineId)
   const [error, setError] = useState<string | null>(null)
+  const [failureResult, setFailureResult] = useState<FailurePredictionResponse | null>(null)
+  const [anomalyResult, setAnomalyResult] = useState<AnomalyDetectionResponse | null>(null)
+  const [failureLoading, setFailureLoading] = useState(false)
+  const [anomalyLoading, setAnomalyLoading] = useState(false)
+  const [predictionError, setPredictionError] = useState<string | null>(null)
+  const [anomalyError, setAnomalyError] = useState<string | null>(null)
 
   const loadDetails = useCallback(async () => {
     try {
@@ -35,6 +41,7 @@ function MachineDetails() {
         machineService.getSensorReadings(machineNumericId),
       ])
 
+      setError(null)
       setHealth(healthData)
       setMetrics(metricsData)
       setReadings(readingsData)
@@ -50,6 +57,53 @@ function MachineDetails() {
       void Promise.resolve().then(() => loadDetails())
     }
   }, [isValidMachineId, loadDetails])
+
+  const buildPredictionPayload = (): FailurePredictionRequest | null => {
+    if (!latestReading) return null
+
+    return {
+      Type: latestReading.product_type,
+      'Air temperature [K]': latestReading.air_temperature,
+      'Process temperature [K]': latestReading.process_temperature,
+      'Rotational speed [rpm]': latestReading.rotational_speed,
+      'Torque [Nm]': latestReading.torque,
+      'Tool wear [min]': latestReading.tool_wear,
+    }
+  }
+
+  const runFailurePrediction = async () => {
+    const payload = buildPredictionPayload()
+    if (!payload) return
+
+    setFailureLoading(true)
+    setPredictionError(null)
+
+    try {
+      const result = await machineService.predictFailure(payload)
+      setFailureResult(result)
+    } catch {
+      setPredictionError('Failure prediction request failed. Please try again.')
+    } finally {
+      setFailureLoading(false)
+    }
+  }
+
+  const runAnomalyDetection = async () => {
+    const payload = buildPredictionPayload()
+    if (!payload) return
+
+    setAnomalyLoading(true)
+    setAnomalyError(null)
+
+    try {
+      const result = await machineService.detectAnomaly(payload)
+      setAnomalyResult(result)
+    } catch {
+      setAnomalyError('Anomaly detection request failed. Please try again.')
+    } finally {
+      setAnomalyLoading(false)
+    }
+  }
 
   const formatValue = (value: number | null, suffix = '') =>
     value === null ? '—' : `${value.toFixed(2)}${suffix}`
@@ -176,17 +230,40 @@ function MachineDetails() {
             <span className="details-eyebrow">PREDICTIVE INTELLIGENCE</span>
             <h2>Failure Prediction</h2>
           </div>
+          <button
+            type="button"
+            className="details-refresh"
+            disabled={!latestReading || failureLoading}
+            onClick={() => void runFailurePrediction()}
+          >
+            {failureLoading ? 'Predicting...' : 'Run Failure Prediction'}
+          </button>
         </div>
 
         <div className="prediction-detail-card">
-          {prediction ? (
+          {failureResult ? (
             <>
               <div>
                 <span>Failure Probability</span>
-                <strong>{(prediction.failure_probability * 100).toFixed(2)}%</strong>
+                <strong>{(failureResult.failure_probability * 100).toFixed(2)}%</strong>
               </div>
               <div>
                 <span>Prediction Status</span>
+                <strong>{failureResult.prediction === 1 ? 'Failure Risk Detected' : 'No Failure Predicted'}</strong>
+              </div>
+              <div>
+                <span>Model Threshold</span>
+                <strong>{(failureResult.threshold * 100).toFixed(2)}%</strong>
+              </div>
+            </>
+          ) : prediction ? (
+            <>
+              <div>
+                <span>Saved Failure Probability</span>
+                <strong>{(prediction.failure_probability * 100).toFixed(2)}%</strong>
+              </div>
+              <div>
+                <span>Saved Prediction Status</span>
                 <strong>{prediction.predicted_failure ? 'Failure Risk Detected' : 'No Failure Predicted'}</strong>
               </div>
               <div>
@@ -198,6 +275,56 @@ function MachineDetails() {
             <p>No saved failure prediction is available yet.</p>
           )}
         </div>
+
+        {predictionError && <p className="details-empty-note">{predictionError}</p>}
+
+        <div className="details-section-heading">
+          <div>
+            <span className="details-eyebrow">ANOMALY MONITORING</span>
+            <h2>Anomaly Detection</h2>
+          </div>
+          <button
+            type="button"
+            className="details-refresh"
+            disabled={!latestReading || anomalyLoading}
+            onClick={() => void runAnomalyDetection()}
+          >
+            {anomalyLoading ? 'Detecting...' : 'Detect Anomaly'}
+          </button>
+        </div>
+
+        <div className="prediction-detail-card">
+          {anomalyResult ? (
+            <>
+              <div>
+                <span>Anomaly Score</span>
+                <strong>{anomalyResult.anomaly_score.toFixed(4)}</strong>
+              </div>
+              <div>
+                <span>Detection Result</span>
+                <strong>{anomalyResult.is_anomaly ? 'Anomaly Detected' : 'Normal Pattern'}</strong>
+              </div>
+              <div>
+                <span>Model Status</span>
+                <strong>{anomalyResult.status}</strong>
+              </div>
+            </>
+          ) : (
+            <p>No anomaly detection has been run yet.</p>
+          )}
+        </div>
+
+        {anomalyError && <p className="details-empty-note">{anomalyError}</p>}
+
+        {!latestReading && (
+          <p className="details-empty-note">
+            Record a sensor reading before running prediction or anomaly detection.
+          </p>
+        )}
+
+        <p className="details-empty-note">
+          AI outputs are decision-support signals. Engineering review is required before maintenance actions.
+        </p>
       </section>
 
       <section className="details-section">

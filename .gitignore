@@ -49,3 +49,10 @@ htmlcov/
 # Python package metadata and local backups
 *.egg-info/
 *.backup
+
+# Uploaded industrial knowledge documents
+backend/storage/knowledge_documents/
+
+# Temporary backup files
+*.bak
+*.bak.*

@@ -6,6 +6,9 @@ import './App.css'
 const SpaceScene = lazy(() => import('./SpaceScene'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const MachineDetails = lazy(() => import('./pages/MachineDetails'))
+const Knowledge = lazy(() => import('./pages/Knowledge'))
+const Copilot = lazy(() => import('./pages/Copilot'))
+const Agents = lazy(() => import('./pages/Agents'))
 
 function LandingPage() {
   return (
@@ -79,6 +82,9 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/machines/:machineId" element={<MachineDetails />} />
+        <Route path="/knowledge" element={<Knowledge />} />
+        <Route path="/copilot" element={<Copilot />} />
+        <Route path="/agents" element={<Agents />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

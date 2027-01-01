@@ -5,10 +5,13 @@ import {
   AlertTriangle,
   Cpu,
   LayoutDashboard,
+  BookOpen,
+  Bot,
   RefreshCw,
   Settings,
   ShieldCheck,
   Wrench,
+  Workflow,
 } from 'lucide-react'
 
 import { machineService } from '../services/machineService'
@@ -136,6 +139,18 @@ function Dashboard() {
             <AlertTriangle size={18} />
             Alerts
           </a>
+          <Link className="sidebar-link" to="/knowledge">
+            <BookOpen size={18} />
+            Knowledge Base
+          </Link>
+          <Link className="sidebar-link" to="/copilot">
+            <Bot size={18} />
+            Industrial Copilot
+          </Link>
+          <Link className="sidebar-link" to="/agents">
+            <Workflow size={18} />
+            Agent Workflows
+          </Link>
           <a className="sidebar-link" href="#maintenance">
             <Wrench size={18} />
             Maintenance
